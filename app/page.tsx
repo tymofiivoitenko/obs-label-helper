@@ -97,7 +97,7 @@ export default function OBSHelperRoute() {
   );
 
   return (
-    <div className="relative min-h-screen bg-[#0a0a0a]">
+    <div className="relative min-h-screen bg-[#f4f4f5]">
       <div
         className="relative mx-auto overflow-hidden bg-transparent"
         style={{ width: 1920, height: 1080, maxWidth: "100%", aspectRatio: "1920/1080" }}
@@ -135,14 +135,14 @@ export default function OBSHelperRoute() {
 
 function SessionGate({ onStart, loading }: { onStart: () => void; loading: boolean }) {
   return (
-    <div className="fixed inset-0 z-[1001] flex flex-col items-center justify-center bg-[#0c0c0c]">
+    <div className="fixed inset-0 z-[1001] flex flex-col items-center justify-center bg-white">
       <div className="flex flex-col items-center gap-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/5">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-200 bg-gray-100">
           <span className="text-2xl">●</span>
         </div>
         <div>
-          <h1 className="text-xl font-semibold text-white">OBS Label Helper</h1>
-          <p className="mt-1.5 text-sm text-white/40">Сесія не активна. Запусти щоб почати роботу.</p>
+          <h1 className="text-xl font-semibold text-gray-900">OBS Label Helper</h1>
+          <p className="mt-1.5 text-sm text-gray-500">Сесія не активна. Запусти щоб почати роботу.</p>
         </div>
         <button
           type="button"

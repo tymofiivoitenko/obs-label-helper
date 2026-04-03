@@ -155,9 +155,23 @@ export default function ControlPanel({
   const [tempHeight, setTempHeight] = useState("auto");
   const [tempTopOffset, setTempTopOffset] = useState("32px");
   const [tempBottomOffset, setTempBottomOffset] = useState("32px");
-  const [extendedOpen, setExtendedOpen] = useState(false);
   const [presets, setPresets] = useState<PresetSlot[]>(() => Array(PRESET_COUNT).fill(null));
   const isInitialMount = useRef(true);
+
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [previewHeight, setPreviewHeight] = useState(100);
+
+  useEffect(() => {
+    const currentScale = localSettings?.badgeScale ?? 100;
+    if (!previewRef.current) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        setPreviewHeight(entry.target.getBoundingClientRect().height / (currentScale / 100));
+      }
+    });
+    observer.observe(previewRef.current);
+    return () => observer.disconnect();
+  }, [localSettings?.badgeScale]);
 
   useEffect(() => {
     setPresets(loadPresets());
@@ -280,12 +294,12 @@ export default function ControlPanel({
   const hasStar = (s?.starPosition || "none") !== "none";
 
   return (
-    <div className="fixed inset-0 z-[1001] overflow-y-auto bg-[#0c0c0c] text-white">
+    <div className="fixed inset-0 z-[1001] overflow-y-auto bg-white text-gray-900">
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-white">OBS Label Helper</h1>
-            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-white/50">
+            <h1 className="text-xl font-semibold tracking-tight text-gray-900">OBS Label Helper</h1>
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-500">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
               Сесія активна
             </p>
@@ -294,14 +308,14 @@ export default function ControlPanel({
             type="button"
             onClick={onStopSession}
             disabled={sessionStopping}
-            className="rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/50 transition hover:border-white/30 hover:text-white/80 disabled:opacity-40"
+            className="rounded-md border border-gray-200 bg-gray-100 px-3 py-1.5 text-xs text-gray-500 transition hover:border-gray-400 hover:text-gray-700 disabled:opacity-40"
           >
             {sessionStopping ? "…" : "Завершити"}
           </button>
         </div>
 
         <section className="mt-8">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-white/40">Текст</h2>
+          <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500">Текст</h2>
           <div className="mt-3 space-y-3">
             <div className="flex gap-2">
               <input
@@ -309,13 +323,13 @@ export default function ControlPanel({
                 value={inputText1}
                 onChange={(e) => setInputText1(e.target.value)}
                 placeholder="Рядок 1"
-                className="flex-1 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#731cfe] focus:outline-none focus:ring-1 focus:ring-[#731cfe]"
+                className="flex-1 rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#731cfe] focus:outline-none focus:ring-1 focus:ring-[#731cfe]"
               />
               <input
                 type="color"
                 value={s?.text1Color || "#FFFFFF"}
                 onChange={(e) => updateLocal("text1Color", e.target.value)}
-                className="h-9 w-9 shrink-0 cursor-pointer rounded border border-white/20 bg-transparent"
+                className="h-9 w-9 shrink-0 cursor-pointer rounded border border-gray-300 bg-transparent"
                 title="Колір рядка 1"
               />
             </div>
@@ -325,13 +339,13 @@ export default function ControlPanel({
                 value={inputText2}
                 onChange={(e) => setInputText2(e.target.value)}
                 placeholder="Рядок 2"
-                className="flex-1 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#731cfe] focus:outline-none focus:ring-1 focus:ring-[#731cfe]"
+                className="flex-1 rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#731cfe] focus:outline-none focus:ring-1 focus:ring-[#731cfe]"
               />
               <input
                 type="color"
                 value={s?.text2Color || "#CCCCCC"}
                 onChange={(e) => updateLocal("text2Color", e.target.value)}
-                className="h-9 w-9 shrink-0 cursor-pointer rounded border border-white/20 bg-transparent"
+                className="h-9 w-9 shrink-0 cursor-pointer rounded border border-gray-300 bg-transparent"
                 title="Колір рядка 2"
               />
             </div>
@@ -339,19 +353,19 @@ export default function ControlPanel({
         </section>
 
         <section className="mt-8">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-white/40">Плашка</h2>
+          <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500">Плашка</h2>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <input
                 type="color"
                 value={s?.backgroundColor || "#000000"}
                 onChange={(e) => updateLocal("backgroundColor", e.target.value)}
-                className="h-9 w-9 cursor-pointer rounded border border-white/20 bg-transparent"
+                className="h-9 w-9 cursor-pointer rounded border border-gray-300 bg-transparent"
                 title="Колір фону"
               />
-              <span className="text-xs text-white/50">Фон</span>
+              <span className="text-xs text-gray-500">Фон</span>
             </div>
-            <span className="text-white/20">·</span>
+            <span className="text-gray-400">·</span>
             <div className="flex gap-1.5">
               {(["purple", "dark", "teal"] as const).map((id) => (
                 <button
@@ -359,7 +373,7 @@ export default function ControlPanel({
                   type="button"
                   onClick={() => applyTemplate(id)}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                    s?.badgeTemplate === id ? "ring-2 ring-white ring-offset-2 ring-offset-[#0c0c0c]" : "opacity-80 hover:opacity-100"
+                    s?.badgeTemplate === id ? "ring-2 ring-gray-900 ring-offset-2 ring-offset-white" : "opacity-80 hover:opacity-100"
                   }`}
                   style={{
                     background: id === "purple" ? "#7B2FBE" : id === "dark" ? "rgba(20,20,20,0.95)" : "#1A5C7A",
@@ -374,26 +388,42 @@ export default function ControlPanel({
         </section>
 
         <section className="mt-8">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-white/40">Розташування</h2>
+          <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500">Розташування</h2>
           <div className="mt-3 flex flex-wrap items-center gap-6">
-            <div className="flex rounded-md border border-white/20 bg-white/5 p-0.5">
+            <div className="flex rounded-md border border-gray-300 bg-gray-100 p-0.5">
               <button
                 type="button"
                 onClick={() => updateLocal("side", "left")}
-                className={`rounded px-3 py-1.5 text-sm ${s?.side === "left" ? "bg-[#731cfe] text-white" : "text-white/70 hover:text-white"}`}
+                className={`rounded px-3 py-1.5 text-sm ${s?.side === "left" ? "bg-[#731cfe] text-white" : "text-gray-600 hover:text-gray-900"}`}
               >
                 Зліва
               </button>
               <button
                 type="button"
                 onClick={() => updateLocal("side", "right")}
-                className={`rounded px-3 py-1.5 text-sm ${s?.side === "right" ? "bg-[#731cfe] text-white" : "text-white/70 hover:text-white"}`}
+                className={`rounded px-3 py-1.5 text-sm ${s?.side === "right" ? "bg-[#731cfe] text-white" : "text-gray-600 hover:text-gray-900"}`}
               >
                 Справа
               </button>
             </div>
+            <div className="flex rounded-md border border-gray-300 bg-gray-100 p-0.5">
+              <button
+                type="button"
+                onClick={() => updateLocal("verticalPosition", "top")}
+                className={`rounded px-3 py-1.5 text-sm ${s?.verticalPosition === "top" ? "bg-[#731cfe] text-white" : "text-gray-600 hover:text-gray-900"}`}
+              >
+                Зверху
+              </button>
+              <button
+                type="button"
+                onClick={() => updateLocal("verticalPosition", "bottom")}
+                className={`rounded px-3 py-1.5 text-sm ${s?.verticalPosition !== "top" ? "bg-[#731cfe] text-white" : "text-gray-600 hover:text-gray-900"}`}
+              >
+                Знизу
+              </button>
+            </div>
             <div className="flex items-center gap-3">
-              <label className="text-xs text-white/50">Масштаб</label>
+              <label className="text-xs text-gray-500">Масштаб</label>
               <div className="flex items-center gap-2">
                 <input
                   type="range"
@@ -404,27 +434,27 @@ export default function ControlPanel({
                   onChange={(e) => updateLocal("badgeScale", Number(e.target.value))}
                   className="h-1.5 w-24 accent-[#731cfe]"
                 />
-                <span className="w-8 text-right text-sm tabular-nums text-white/80">{scale}%</span>
+                <span className="w-8 text-right text-sm tabular-nums text-gray-700">{scale}%</span>
               </div>
             </div>
           </div>
         </section>
 
         <section className="mt-8">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-white/40">Зірка</h2>
+          <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500">Зірка</h2>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <div className="flex rounded-md border border-white/20 bg-white/5 p-0.5">
+            <div className="flex rounded-md border border-gray-300 bg-gray-100 p-0.5">
               <button
                 type="button"
                 onClick={() => updateLocal("starPosition", "none")}
-                className={`rounded px-3 py-1.5 text-sm ${s?.starPosition === "none" ? "bg-[#731cfe] text-white" : "text-white/70 hover:text-white"}`}
+                className={`rounded px-3 py-1.5 text-sm ${s?.starPosition === "none" ? "bg-[#731cfe] text-white" : "text-gray-600 hover:text-gray-900"}`}
               >
                 Ні
               </button>
               <button
                 type="button"
                 onClick={() => updateLocal("starPosition", "corner")}
-                className={`rounded px-3 py-1.5 text-sm ${s?.starPosition !== "none" ? "bg-[#731cfe] text-white" : "text-white/70 hover:text-white"}`}
+                className={`rounded px-3 py-1.5 text-sm ${s?.starPosition !== "none" ? "bg-[#731cfe] text-white" : "text-gray-600 hover:text-gray-900"}`}
               >
                 Так
               </button>
@@ -434,7 +464,7 @@ export default function ControlPanel({
                 type="color"
                 value={s?.starColor || "#731cfe"}
                 onChange={(e) => updateLocal("starColor", e.target.value)}
-                className="h-9 w-9 cursor-pointer rounded border border-white/20 bg-transparent"
+                className="h-9 w-9 cursor-pointer rounded border border-gray-300 bg-transparent"
                 title="Колір зірки"
               />
             )}
@@ -443,11 +473,11 @@ export default function ControlPanel({
 
         <section className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-white/40">Пресети</h2>
+            <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500">Пресети</h2>
             <button
               type="button"
               onClick={handleClearAllPresets}
-              className="text-[11px] text-white/25 hover:text-white/50 transition"
+              className="text-[11px] text-gray-400 hover:text-gray-500 transition"
             >
               Очистити всі
             </button>
@@ -456,19 +486,19 @@ export default function ControlPanel({
             {presets.map((preset, i) => (
               <div
                 key={i}
-                className="relative rounded-lg border border-white/10 bg-white/[0.04] p-3 min-h-[88px] flex flex-col"
+                className="relative rounded-lg border border-gray-200 bg-gray-50 p-3 min-h-[88px] flex flex-col"
               >
-                <span className="absolute left-2.5 top-2 text-[10px] font-medium text-white/20 select-none">
+                <span className="absolute left-2.5 top-2 text-[10px] font-medium text-gray-400 select-none">
                   {i + 1}
                 </span>
                 {preset ? (
                   <>
                     <div className="mt-3 mb-2 flex-1 min-w-0">
-                      <p className="truncate text-sm font-medium text-white leading-tight">
+                      <p className="truncate text-sm font-medium text-gray-900 leading-tight">
                         {preset.text1 || "—"}
                       </p>
                       {preset.text2 && (
-                        <p className="truncate text-xs text-white/45 mt-0.5">{preset.text2}</p>
+                        <p className="truncate text-xs text-gray-500 mt-0.5">{preset.text2}</p>
                       )}
                     </div>
                     <div className="flex gap-1.5 mt-1">
@@ -483,7 +513,7 @@ export default function ControlPanel({
                         type="button"
                         onClick={() => handleSaveToSlot(i)}
                         title="Перезаписати поточними"
-                        className="rounded border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white/50 hover:text-white/80 hover:border-white/30 transition"
+                        className="rounded border border-gray-200 bg-gray-100 px-2 py-1.5 text-xs text-gray-500 hover:text-gray-700 hover:border-gray-400 transition"
                       >
                         ↺
                       </button>
@@ -491,7 +521,7 @@ export default function ControlPanel({
                         type="button"
                         onClick={() => handleClearSlot(i)}
                         title="Очистити слот"
-                        className="rounded border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white/35 hover:text-white/65 hover:border-white/30 transition"
+                        className="rounded border border-gray-200 bg-gray-100 px-2 py-1.5 text-xs text-gray-400 hover:text-gray-600 hover:border-gray-400 transition"
                       >
                         ×
                       </button>
@@ -502,7 +532,7 @@ export default function ControlPanel({
                     <button
                       type="button"
                       onClick={() => handleSaveToSlot(i)}
-                      className="rounded-md border border-dashed border-white/20 px-3 py-1.5 text-xs text-white/40 hover:border-white/40 hover:text-white/70 transition"
+                      className="rounded-md border border-dashed border-gray-300 px-3 py-1.5 text-xs text-gray-500 hover:border-gray-400 hover:text-gray-600 transition"
                     >
                       + Зберегти сюди
                     </button>
@@ -514,74 +544,68 @@ export default function ControlPanel({
         </section>
 
         <section className="mt-8">
-          <button
-            type="button"
-            onClick={() => setExtendedOpen((v) => !v)}
-            className="text-xs font-medium text-white/50 hover:text-white/70"
-          >
-            {extendedOpen ? "▲ Згорнути" : "▼ Додатково (ширина, відступи)"}
-          </button>
-          {extendedOpen && (
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500">Додатково (ширина, відступи)</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <label className="mb-1 block text-[11px] text-white/40">Ширина</label>
+                <label className="mb-1 block text-[11px] text-gray-500">Ширина</label>
                 <input
                   type="text"
                   value={tempWidth}
                   onChange={(e) => setTempWidth(e.target.value)}
                   placeholder="auto"
-                  className="w-full rounded border border-white/20 bg-white/5 px-2 py-1.5 text-sm text-white placeholder:text-white/30 focus:border-[#731cfe] focus:outline-none"
+                  className="w-full rounded border border-gray-300 bg-gray-100 px-2 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#731cfe] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-white/40">Висота</label>
+                <label className="mb-1 block text-[11px] text-gray-500">Висота</label>
                 <input
                   type="text"
                   value={tempHeight}
                   onChange={(e) => setTempHeight(e.target.value)}
                   placeholder="auto"
-                  className="w-full rounded border border-white/20 bg-white/5 px-2 py-1.5 text-sm text-white placeholder:text-white/30 focus:border-[#731cfe] focus:outline-none"
+                  className="w-full rounded border border-gray-300 bg-gray-100 px-2 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#731cfe] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-white/40">Відступ зверху</label>
+                <label className="mb-1 block text-[11px] text-gray-500">Відступ зверху</label>
                 <input
                   type="text"
                   value={tempTopOffset}
                   onChange={(e) => setTempTopOffset(e.target.value)}
                   placeholder="32px"
-                  className="w-full rounded border border-white/20 bg-white/5 px-2 py-1.5 text-sm text-white placeholder:text-white/30 focus:border-[#731cfe] focus:outline-none"
+                  className="w-full rounded border border-gray-300 bg-gray-100 px-2 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#731cfe] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-white/40">Відступ знизу</label>
+                <label className="mb-1 block text-[11px] text-gray-500">Відступ знизу</label>
                 <input
                   type="text"
                   value={tempBottomOffset}
                   onChange={(e) => setTempBottomOffset(e.target.value)}
                   placeholder="32px"
-                  className="w-full rounded border border-white/20 bg-white/5 px-2 py-1.5 text-sm text-white placeholder:text-white/30 focus:border-[#731cfe] focus:outline-none"
+                  className="w-full rounded border border-gray-300 bg-gray-100 px-2 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#731cfe] focus:outline-none"
                 />
               </div>
             </div>
-          )}
         </section>
 
         <section className="mt-8">
-          <p className="mb-2 text-xs text-white/40">Попередній перегляд</p>
+          <p className="mb-2 text-xs text-gray-500">Попередній перегляд</p>
           <div
             className={`flex w-full ${side === "right" ? "justify-end" : "justify-start"}`}
             style={{
-              transformOrigin: side === "left" ? "left center" : "right center",
+              height: `${previewHeight * (scale / 100)}px`,
+              transition: "height 0.2s ease-out"
             }}
           >
             <div
               style={{
                 transform: `scale(${scale / 100})`,
-                transformOrigin: side === "left" ? "left center" : "right center",
+                transformOrigin: side === "left" ? "left top" : "right top",
               }}
             >
               <div
+                ref={previewRef}
                 className="relative inline-flex flex-col"
                 style={{
                   paddingTop: padT,
@@ -595,6 +619,7 @@ export default function ControlPanel({
                   WebkitBackdropFilter: isTemplateStyle ? "none" : "blur(10px)",
                   border: isTemplateStyle ? "none" : "2px solid rgba(255, 255, 255, 0.3)",
                   minWidth: isTemplateStyle ? undefined : 120,
+                  width: s?.width && s?.width !== "auto" ? s.width : undefined,
                 }}
               >
                 {hasStar && (
@@ -666,7 +691,7 @@ export default function ControlPanel({
             </div>
           </div>
           {!inputText1 && !inputText2 && (
-            <p className="mt-2 text-xs text-white/40">Введіть текст вище</p>
+            <p className="mt-2 text-xs text-gray-500">Введіть текст вище</p>
           )}
         </section>
 
@@ -683,14 +708,14 @@ export default function ControlPanel({
           <button
             type="button"
             onClick={handlePreview}
-            className="rounded-lg border border-white/25 bg-white/5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10"
+            className="rounded-lg border border-gray-300 bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-white/10"
           >
             Попередній перегляд
           </button>
           <button
             type="button"
             onClick={handleClear}
-            className="rounded-lg px-4 py-2.5 text-sm font-medium text-white/60 hover:text-white/80"
+            className="rounded-lg px-4 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-700"
           >
             Очистити
           </button>
